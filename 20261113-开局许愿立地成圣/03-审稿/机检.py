@@ -32,6 +32,7 @@ def analyze(path):
     return dict(
         file=os.path.basename(path),
         total=total, paras=len(paras),
+        plat=len(re.sub(r'\s', '', raw)),
         avg=round(total / len(paras), 1),
         over60=sum(1 for l in lens if l > 60),
         longest=max(lens),
@@ -51,13 +52,16 @@ def sha256(p):
 
 print("=" * 78)
 print("一、笔迹与面板（第2-6章）")
+print("  ※「汉字」列＝剔除章末与预告后的汉字数，只用于段/面板比例；")
+print("    「平台」列＝含标点、不含空白、含章末与预告，这才是平台字数（上限 2600）。")
 print("=" * 78)
-print(f"{'章':<6}{'字数':>6}{'段数':>6}{'均段':>7}{'破60':>6}{'最长段':>7}{'面板':>6}{'最长条':>7}{'占比':>8}{'短段':>5}{'长段':>5}")
+print(f"{'章':<6}{'平台':>6}{'汉字':>6}{'段数':>6}{'均段':>7}{'破60':>6}{'最长段':>7}{'面板':>6}{'最长条':>7}{'占比':>8}{'短段':>5}{'长段':>5}")
 for i in range(2, 7):
     p = os.path.join(ROOT, "01-正文", f"第{i:02d}章.md")
     r = analyze(p)
-    print(f"Ch.{i:<4}{r['total']:>6}{r['paras']:>6}{r['avg']:>7}{r['over60']:>6}{r['longest']:>7}"
-          f"{r['panels']:>6}{r['panel_max']:>7}{r['panel_ratio']:>7}%{r['short']:>5}{r['long']:>5}")
+    flag = "" if r['plat'] <= 2600 else "  <= 超线!"
+    print(f"Ch.{i:<4}{r['plat']:>6}{r['total']:>6}{r['paras']:>6}{r['avg']:>7}{r['over60']:>6}{r['longest']:>7}"
+          f"{r['panels']:>6}{r['panel_max']:>7}{r['panel_ratio']:>7}%{r['short']:>5}{r['long']:>5}{flag}")
 
 print()
 print("=" * 78)
